@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rainwater_calculator/app.dart';
+import 'package:fit_time/app.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  testWidgets('Fit time app renders navigation', (tester) async {
+    await tester.pumpWidget(const FitTimeApp());
+    expect(find.text('Hello, Alex'), findsOneWidget);
+    expect(find.text('Timer'), findsOneWidget);
+    expect(find.text('Workouts'), findsOneWidget);
+    expect(find.text('Progress'), findsOneWidget);
   });
 }
