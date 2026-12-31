@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, required this.onThemeChanged});
+
+  final ValueChanged<ThemeMode> onThemeChanged;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -14,6 +16,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   int _workSeconds = 60;
   int _restSeconds = 15;
   int _totalRounds = 4;
+  ThemeMode _themeMode = ThemeMode.light;
 
   final List<String> _categories = const [
     'Cardio',
@@ -47,6 +50,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _workSeconds = preferences.getInt('profile_work_seconds') ?? 60;
       _restSeconds = preferences.getInt('profile_rest_seconds') ?? 15;
       _totalRounds = preferences.getInt('profile_total_rounds') ?? 4;
+      _themeMode = preferences.getString('profile_theme') == 'dark'
+          ? ThemeMode.dark
+          : ThemeMode.light;
     });
   }
 
@@ -60,6 +66,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await preferences.setInt('profile_work_seconds', _workSeconds);
     await preferences.setInt('profile_rest_seconds', _restSeconds);
     await preferences.setInt('profile_total_rounds', _totalRounds);
+    await preferences.setString(
+      'profile_theme',
+      _themeMode == ThemeMode.dark ? 'dark' : 'light',
+    );
+    widget.onThemeChanged(_themeMode);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Profile saved')),
@@ -155,6 +166,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               );
             }).toList(),
+          ),
+          const SizedBox(height: 24),
+          const Text(
+            'Appearance',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: SegmentedButton<ThemeMode>(
+              segments: const [
+                ButtonSegment(
+                  value: ThemeMode.light,
+                  label: Text('Light'),
+                  icon: Icon(Icons.light_mode_rounded),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.dark,
+                  label: Text('Dark'),
+                  icon: Icon(Icons.dark_mode_rounded),
+                ),
+              ],
+              selected: {_themeMode},
+              onSelectionChanged: (selection) {
+                setState(() => _themeMode = selection.first);
+              },
+            ),
           ),
           const SizedBox(height: 24),
           const Text(

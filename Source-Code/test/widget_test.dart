@@ -95,4 +95,15 @@ void main() {
     expect(find.text('Daily activity'), findsOneWidget);
     expect(find.textContaining('1 workout'), findsOneWidget);
   });
+
+  testWidgets('Profile includes light and dark appearance settings', (tester) async {
+    await tester.pumpWidget(const FitTimeApp());
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+  });
 }

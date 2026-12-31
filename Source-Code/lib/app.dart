@@ -5,6 +5,7 @@ import 'screens/history_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/timer_screen.dart';
 import 'screens/workouts_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'theme/app_theme.dart';
 
 class FitTimeApp extends StatefulWidget {
@@ -16,6 +17,26 @@ class FitTimeApp extends StatefulWidget {
 
 class _FitTimeAppState extends State<FitTimeApp> {
   int _selectedIndex = 0;
+  ThemeMode _themeMode = ThemeMode.light;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTheme();
+  }
+
+  Future<void> _loadTheme() async {
+    final preferences = await SharedPreferences.getInstance();
+    final savedTheme = preferences.getString('profile_theme') ?? 'light';
+    if (!mounted) return;
+    setState(() {
+      _themeMode = savedTheme == 'dark' ? ThemeMode.dark : ThemeMode.light;
+    });
+  }
+
+  void _setTheme(ThemeMode mode) {
+    setState(() => _themeMode = mode);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +45,7 @@ class _FitTimeAppState extends State<FitTimeApp> {
       const TimerScreen(),
       const WorkoutsScreen(),
       const HistoryScreen(),
-      const ProfileScreen(),
+      ProfileScreen(onThemeChanged: _setTheme),
     ];
 
     return MaterialApp(
@@ -32,7 +53,7 @@ class _FitTimeAppState extends State<FitTimeApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.light,
+      themeMode: _themeMode,
       home: Scaffold(
         body: IndexedStack(index: _selectedIndex, children: destinations),
         bottomNavigationBar: NavigationBar(
