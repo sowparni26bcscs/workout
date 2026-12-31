@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'screens/dashboard_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/timer_screen.dart';
 import 'screens/workouts_screen.dart';
 import 'theme/app_theme.dart';
@@ -23,6 +24,7 @@ class _FitTimeAppState extends State<FitTimeApp> {
       const TimerScreen(),
       const WorkoutsScreen(),
       const HistoryScreen(),
+      const ProfileScreen(),
     ];
 
     return MaterialApp(
@@ -44,6 +46,7 @@ class _FitTimeAppState extends State<FitTimeApp> {
             NavigationDestination(icon: Icon(Icons.timer_outlined), selectedIcon: Icon(Icons.timer), label: 'Timer'),
             NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center), label: 'Workouts'),
             NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: 'Progress'),
+            NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
           ],
         ),
       ),

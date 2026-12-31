@@ -17,6 +17,7 @@ void main() {
     expect(find.text('Timer'), findsOneWidget);
     expect(find.text('Workouts'), findsOneWidget);
     expect(find.text('Progress'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
   });
 
   testWidgets('Workout timer shows countdown controls', (tester) async {
