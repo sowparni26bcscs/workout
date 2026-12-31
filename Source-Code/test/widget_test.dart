@@ -143,4 +143,32 @@ void main() {
 
     await tester.binding.setSurfaceSize(null);
   });
+
+  testWidgets('Timer preset pause resume reset and interval controls work', (tester) async {
+    await tester.pumpWidget(const FitTimeApp());
+
+    await tester.tap(find.text('Timer'));
+    await tester.pump();
+    await tester.tap(find.text('20 sec workout'));
+    await tester.pump();
+
+    expect(find.text('00:20'), findsOneWidget);
+
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    expect(find.text('GET READY'), findsOneWidget);
+
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    expect(find.text('PREPARATION PAUSED'), findsOneWidget);
+
+    await tester.tap(find.text('Resume'));
+    await tester.pump();
+    expect(find.text('GET READY'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.refresh));
+    await tester.pump();
+    expect(find.text('00:20'), findsOneWidget);
+    expect(find.text('READY'), findsOneWidget);
+  });
 }

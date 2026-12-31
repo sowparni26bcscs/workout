@@ -321,6 +321,7 @@ class _TimerScreenState extends State<TimerScreen> with WidgetsBindingObserver {
   }
 
   void _showIntervalNotice(String message) {
+    if (!mounted) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
     messenger?.showSnackBar(
       SnackBar(
@@ -508,10 +509,12 @@ class _TimerScreenState extends State<TimerScreen> with WidgetsBindingObserver {
     final stored = preferences.getStringList('fit_time_workout_history') ?? <String>[];
     final durationSeconds =
         (_workSeconds * _totalRounds) + (_restSeconds * (_totalRounds - 1));
-    setState(() {
-      _completedDurationSeconds = durationSeconds;
-      _showCompletion = true;
-    });
+    if (mounted) {
+      setState(() {
+        _completedDurationSeconds = durationSeconds;
+        _showCompletion = true;
+      });
+    }
     final session = {
       'date': DateTime.now().toIso8601String(),
       'durationSeconds': durationSeconds,
