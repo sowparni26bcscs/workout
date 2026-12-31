@@ -19,6 +19,8 @@ class _TimerScreenState extends State<TimerScreen> {
   bool _paused = false;
   bool _isResting = false;
   int _restSeconds = 15;
+  int _completedRounds = 0;
+  int _totalRounds = 4;
 
   @override
   void dispose() {
@@ -35,6 +37,7 @@ class _TimerScreenState extends State<TimerScreen> {
       _running = false;
       _paused = false;
       _isResting = false;
+      _completedRounds = 0;
     });
   }
 
@@ -46,6 +49,7 @@ class _TimerScreenState extends State<TimerScreen> {
       _remainingSeconds = _totalSeconds;
       _running = false;
       _paused = false;
+      _completedRounds = 0;
     });
   }
 
@@ -70,18 +74,29 @@ class _TimerScreenState extends State<TimerScreen> {
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_remainingSeconds <= 1) {
         if (!_isResting) {
-          setState(() {
-            _isResting = true;
-            _remainingSeconds = _restSeconds;
-            _totalSeconds = _restSeconds;
-          });
+          setState(() => _completedRounds++);
+          if (_completedRounds >= _totalRounds) {
+            _timer?.cancel();
+            setState(() {
+              _remainingSeconds = 0;
+              _totalSeconds = _workSeconds;
+              _running = false;
+              _paused = false;
+              _isResting = false;
+            });
+          } else {
+            setState(() {
+              _isResting = true;
+              _remainingSeconds = _restSeconds;
+              _totalSeconds = _restSeconds;
+            });
+          }
         } else {
-          _timer?.cancel();
           setState(() {
             _isResting = false;
             _remainingSeconds = _workSeconds;
             _totalSeconds = _workSeconds;
-            _running = false;
+            _running = true;
             _paused = false;
           });
         }
@@ -101,6 +116,20 @@ class _TimerScreenState extends State<TimerScreen> {
       _running = false;
       _paused = false;
       _isResting = false;
+      _completedRounds = 0;
+    });
+  }
+
+  void _setTotalRounds(int rounds) {
+    _timer?.cancel();
+    setState(() {
+      _totalRounds = rounds;
+      _completedRounds = 0;
+      _isResting = false;
+      _remainingSeconds = _workSeconds;
+      _totalSeconds = _workSeconds;
+      _running = false;
+      _paused = false;
     });
   }
 
@@ -123,6 +152,9 @@ class _TimerScreenState extends State<TimerScreen> {
     if (_paused) return 'Resume';
     return 'Start';
   }
+
+  int get _currentRound =>
+      _completedRounds >= _totalRounds ? _totalRounds : _completedRounds + 1;
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +205,30 @@ class _TimerScreenState extends State<TimerScreen> {
             ),
           ),
           const SizedBox(height: 28),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.autorenew_rounded, color: Color(0xFFFFA94D)),
+                const SizedBox(width: 8),
+                Text(
+                  'Round $_currentRound of $_totalRounds',
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  '$_completedRounds complete',
+                  style: const TextStyle(color: Color(0xFF8990A1), fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -220,6 +276,19 @@ class _TimerScreenState extends State<TimerScreen> {
               _PresetChip(label: '30 sec', seconds: 30, selected: _restSeconds == 30, onTap: _setRestDuration),
               _PresetChip(label: '60 sec', seconds: 60, selected: _restSeconds == 60, onTap: _setRestDuration),
               _PresetChip(label: '90 sec', seconds: 90, selected: _restSeconds == 90, onTap: _setRestDuration),
+            ],
+          ),
+          const SizedBox(height: 24),
+          const Text('Total rounds', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              _PresetChip(label: '3 rounds', seconds: 3, selected: _totalRounds == 3, onTap: _setTotalRounds),
+              _PresetChip(label: '4 rounds', seconds: 4, selected: _totalRounds == 4, onTap: _setTotalRounds),
+              _PresetChip(label: '5 rounds', seconds: 5, selected: _totalRounds == 5, onTap: _setTotalRounds),
+              _PresetChip(label: '8 rounds', seconds: 8, selected: _totalRounds == 8, onTap: _setTotalRounds),
             ],
           ),
         ],
