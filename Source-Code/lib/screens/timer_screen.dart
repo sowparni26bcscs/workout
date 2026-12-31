@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui';
 
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class TimerScreen extends StatefulWidget {
   const TimerScreen({super.key});
@@ -199,7 +201,8 @@ class _TimerScreenState extends State<TimerScreen> {
               _paused = false;
               _isResting = false;
             });
-            _announceNotification('Time to reset');
+            _announceNotification('Workout completed');
+            _saveCompletedSession();
           } else {
             setState(() {
               _isResting = true;
@@ -244,6 +247,22 @@ class _TimerScreenState extends State<TimerScreen> {
     if (_soundEnabled) {
       SystemSound.play(SystemSoundType.alert);
     }
+  }
+
+  Future<void> _saveCompletedSession() async {
+    final preferences = await SharedPreferences.getInstance();
+    final stored = preferences.getStringList('fit_time_workout_history') ?? <String>[];
+    final durationSeconds =
+        (_workSeconds * _totalRounds) + (_restSeconds * (_totalRounds - 1));
+    final session = {
+      'date': DateTime.now().toIso8601String(),
+      'durationSeconds': durationSeconds,
+      'completedRounds': _completedRounds,
+      'totalRounds': _totalRounds,
+      'title': 'Custom Workout',
+    };
+    stored.insert(0, jsonEncode(session));
+    await preferences.setStringList('fit_time_workout_history', stored.take(50).toList());
   }
 
   void _setTotalRounds(int rounds) {

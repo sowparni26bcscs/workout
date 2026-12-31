@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fit_time/app.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   testWidgets('Fit time app renders navigation', (tester) async {
     await tester.pumpWidget(const FitTimeApp());
     expect(find.text('Fit time'), findsOneWidget);
@@ -72,5 +75,21 @@ void main() {
     expect(find.text('Lunges'), findsOneWidget);
     expect(find.text('Planks'), findsOneWidget);
     expect(find.text('Stretching'), findsOneWidget);
+  });
+
+  testWidgets('Workout history shows saved completed sessions', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'fit_time_workout_history': [
+        '{"date":"2026-12-31T12:00:00.000","durationSeconds":150,"completedRounds":4,"totalRounds":4,"title":"Custom Workout"}',
+      ],
+    });
+    await tester.pumpWidget(const FitTimeApp());
+
+    await tester.tap(find.text('Progress'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recent sessions'), findsOneWidget);
+    expect(find.text('Custom Workout'), findsOneWidget);
+    expect(find.textContaining('4/4 rounds'), findsOneWidget);
   });
 }
