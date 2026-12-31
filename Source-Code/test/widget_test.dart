@@ -106,4 +106,17 @@ void main() {
     expect(find.text('Light'), findsOneWidget);
     expect(find.text('Dark'), findsOneWidget);
   });
+
+  testWidgets('App adapts to phone and desktop widths', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    await tester.pumpWidget(const FitTimeApp());
+    expect(find.byType(NavigationBar), findsOneWidget);
+
+    await tester.binding.setSurfaceSize(const Size(1200, 800));
+    await tester.pumpWidget(const FitTimeApp());
+    await tester.pump();
+    expect(find.byType(NavigationRail), findsOneWidget);
+
+    await tester.binding.setSurfaceSize(null);
+  });
 }

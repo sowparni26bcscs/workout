@@ -7,9 +7,12 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final horizontalPadding = width >= 700 ? 32.0 : 20.0;
+    final categoryCardWidth = width >= 700 ? 150.0 : 112.0;
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+        padding: EdgeInsets.fromLTRB(horizontalPadding, 14, horizontalPadding, 28),
         children: [
           Row(
             children: [
@@ -94,14 +97,14 @@ class DashboardScreen extends StatelessWidget {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
-              children: const [
-                _CategoryCard(icon: Icons.fitness_center, title: 'Strength', color: Color(0xFF31415E)),
-                SizedBox(width: 10),
-                _CategoryCard(icon: Icons.local_fire_department_outlined, title: 'Cardio', color: Color(0xFFE98A5A)),
-                SizedBox(width: 10),
-                _CategoryCard(icon: Icons.self_improvement, title: 'Yoga', color: Color(0xFF6B8A78)),
-                SizedBox(width: 10),
-                _CategoryCard(icon: Icons.air, title: 'Mobility', color: Color(0xFF7994B8)),
+              children: [
+                _CategoryCard(width: categoryCardWidth, icon: Icons.fitness_center, title: 'Strength', color: const Color(0xFF31415E)),
+                const SizedBox(width: 10),
+                _CategoryCard(width: categoryCardWidth, icon: Icons.local_fire_department_outlined, title: 'Cardio', color: const Color(0xFFE98A5A)),
+                const SizedBox(width: 10),
+                _CategoryCard(width: categoryCardWidth, icon: Icons.self_improvement, title: 'Yoga', color: const Color(0xFF6B8A78)),
+                const SizedBox(width: 10),
+                _CategoryCard(width: categoryCardWidth, icon: Icons.air, title: 'Mobility', color: const Color(0xFF7994B8)),
               ],
             ),
           ),
@@ -124,8 +127,14 @@ class DashboardScreen extends StatelessWidget {
 }
 
 class _CategoryCard extends StatelessWidget {
-  const _CategoryCard({required this.icon, required this.title, required this.color});
+  const _CategoryCard({
+    required this.width,
+    required this.icon,
+    required this.title,
+    required this.color,
+  });
 
+  final double width;
   final IconData icon;
   final String title;
   final Color color;
@@ -133,7 +142,7 @@ class _CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 112,
+      width: width,
       height: 104,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
