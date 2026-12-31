@@ -285,6 +285,11 @@ class _TimerScreenState extends State<TimerScreen> {
   int get _currentRound =>
       _completedRounds >= _totalRounds ? _totalRounds : _completedRounds + 1;
 
+  double get _sessionProgress {
+    if (_totalRounds == 0) return 0;
+    return (_completedRounds / _totalRounds).clamp(0.0, 1.0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final progress = _totalSeconds == 0 ? 0.0 : _remainingSeconds / _totalSeconds;
@@ -340,19 +345,41 @@ class _TimerScreenState extends State<TimerScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Column(
               children: [
-                const Icon(Icons.autorenew_rounded, color: Color(0xFFFFA94D)),
-                const SizedBox(width: 8),
-                Text(
-                  'Round $_currentRound of $_totalRounds',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.autorenew_rounded, color: Color(0xFFFFA94D)),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Round $_currentRound of $_totalRounds',
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      '$_completedRounds complete',
+                      style: const TextStyle(color: Color(0xFF8990A1), fontSize: 12),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Text(
-                  '$_completedRounds complete',
-                  style: const TextStyle(color: Color(0xFF8990A1), fontSize: 12),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: _sessionProgress,
+                    minHeight: 8,
+                    backgroundColor: const Color(0xFFE8EDF5),
+                    valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFFA94D)),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'Session ${(_sessionProgress * 100).round()}%',
+                    style: const TextStyle(color: Color(0xFF8990A1), fontSize: 11, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ],
             ),

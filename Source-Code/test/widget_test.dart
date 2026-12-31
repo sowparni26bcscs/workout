@@ -31,6 +31,7 @@ void main() {
     expect(find.text('15 sec'), findsOneWidget);
     expect(find.text('Round 1 of 4'), findsOneWidget);
     expect(find.text('4 rounds'), findsOneWidget);
+    expect(find.text('Session 0%'), findsOneWidget);
     expect(find.text('Custom work'), findsOneWidget);
     expect(find.text('Custom rest'), findsOneWidget);
     expect(find.text('Custom rounds'), findsOneWidget);
