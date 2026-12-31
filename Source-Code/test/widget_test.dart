@@ -91,5 +91,7 @@ void main() {
     expect(find.text('Recent sessions'), findsOneWidget);
     expect(find.text('Custom Workout'), findsOneWidget);
     expect(find.textContaining('4/4 rounds'), findsOneWidget);
+    expect(find.text('Daily activity'), findsOneWidget);
+    expect(find.textContaining('1 workout'), findsOneWidget);
   });
 }
