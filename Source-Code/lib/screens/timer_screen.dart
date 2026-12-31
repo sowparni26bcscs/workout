@@ -21,6 +21,8 @@ class _TimerScreenState extends State<TimerScreen> {
   int _restSeconds = 15;
   int _completedRounds = 0;
   int _totalRounds = 4;
+  bool _preparing = false;
+  int _preparationSeconds = 5;
 
   @override
   void dispose() {
@@ -38,6 +40,8 @@ class _TimerScreenState extends State<TimerScreen> {
       _paused = false;
       _isResting = false;
       _completedRounds = 0;
+      _preparing = false;
+      _preparationSeconds = 5;
     });
   }
 
@@ -52,6 +56,8 @@ class _TimerScreenState extends State<TimerScreen> {
       _paused = false;
       _isResting = false;
       _completedRounds = 0;
+      _preparing = false;
+      _preparationSeconds = 5;
     });
   }
 
@@ -65,6 +71,8 @@ class _TimerScreenState extends State<TimerScreen> {
       _running = false;
       _paused = false;
       _completedRounds = 0;
+      _preparing = false;
+      _preparationSeconds = 5;
     });
   }
 
@@ -84,6 +92,23 @@ class _TimerScreenState extends State<TimerScreen> {
   }
 
   void _toggleTimer() {
+    if (_preparing) {
+      if (_running) {
+        _timer?.cancel();
+        setState(() {
+          _running = false;
+          _paused = true;
+        });
+      } else {
+        setState(() {
+          _running = true;
+          _paused = false;
+        });
+        _startPreparationTimer();
+      }
+      return;
+    }
+
     if (_running) {
       _timer?.cancel();
       setState(() {
@@ -93,10 +118,50 @@ class _TimerScreenState extends State<TimerScreen> {
       return;
     }
 
+    if (!_paused) {
+      setState(() {
+        _preparing = true;
+        _running = true;
+        _paused = false;
+        _preparationSeconds = 5;
+        _remainingSeconds = 5;
+        _totalSeconds = 5;
+      });
+      _startPreparationTimer();
+      return;
+    }
+    setState(() {
+      _running = true;
+      _paused = false;
+    });
+    _startIntervalTimer();
+  }
+
+  void _startPreparationTimer() {
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_preparationSeconds <= 1) {
+        _timer?.cancel();
+        setState(() {
+          _preparing = false;
+          _running = true;
+          _paused = false;
+          _remainingSeconds = _workSeconds;
+          _totalSeconds = _workSeconds;
+        });
+        _startIntervalTimer();
+      } else {
+        setState(() {
+          _preparationSeconds--;
+          _remainingSeconds = _preparationSeconds;
+        });
+      }
+    });
+  }
+
+  void _startIntervalTimer() {
     if (_remainingSeconds == 0) {
       _remainingSeconds = _totalSeconds;
     }
-
     setState(() {
       _running = true;
       _paused = false;
@@ -147,6 +212,8 @@ class _TimerScreenState extends State<TimerScreen> {
       _paused = false;
       _isResting = false;
       _completedRounds = 0;
+      _preparing = false;
+      _preparationSeconds = 5;
     });
   }
 
@@ -160,6 +227,8 @@ class _TimerScreenState extends State<TimerScreen> {
       _totalSeconds = _workSeconds;
       _running = false;
       _paused = false;
+      _preparing = false;
+      _preparationSeconds = 5;
     });
   }
 
@@ -170,6 +239,7 @@ class _TimerScreenState extends State<TimerScreen> {
   }
 
   String get _statusText {
+    if (_preparing) return _running ? 'GET READY' : 'PREPARATION PAUSED';
     if (_isResting) return _running ? 'REST TIMER' : 'REST PAUSED';
     if (_running) return 'TIMER RUNNING';
     if (_paused) return 'PAUSED';

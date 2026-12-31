@@ -41,6 +41,11 @@ void main() {
     expect(find.text('30 sec rest'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
     expect(find.byIcon(Icons.refresh), findsOneWidget);
+
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    expect(find.text('GET READY'), findsOneWidget);
+    expect(find.text('00:05'), findsOneWidget);
   });
 
   testWidgets('Workout screen shows exercise categories', (tester) async {
