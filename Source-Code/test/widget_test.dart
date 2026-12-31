@@ -24,6 +24,9 @@ void main() {
 
     expect(find.text('Workout timer'), findsOneWidget);
     expect(find.text('01:00'), findsOneWidget);
+    expect(find.text('30 sec'), findsOneWidget);
+    expect(find.text('45 sec'), findsOneWidget);
+    expect(find.text('1 min'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
     expect(find.byIcon(Icons.refresh), findsOneWidget);
   });

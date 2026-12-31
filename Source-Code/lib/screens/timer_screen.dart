@@ -174,6 +174,7 @@ class _TimerScreenState extends State<TimerScreen> {
             runSpacing: 10,
             children: [
               _PresetChip(label: '30 sec', seconds: 30, selected: _totalSeconds == 30, onTap: _setPreset),
+              _PresetChip(label: '45 sec', seconds: 45, selected: _totalSeconds == 45, onTap: _setPreset),
               _PresetChip(label: '1 min', seconds: 60, selected: _totalSeconds == 60, onTap: _setPreset),
               _PresetChip(label: '3 min', seconds: 180, selected: _totalSeconds == 180, onTap: _setPreset),
               _PresetChip(label: '5 min', seconds: 300, selected: _totalSeconds == 300, onTap: _setPreset),
