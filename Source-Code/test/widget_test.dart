@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
 
 import 'package:fit_time/app.dart';
 
@@ -13,5 +14,17 @@ void main() {
     expect(find.text('Timer'), findsOneWidget);
     expect(find.text('Workouts'), findsOneWidget);
     expect(find.text('Progress'), findsOneWidget);
+  });
+
+  testWidgets('Workout timer shows countdown controls', (tester) async {
+    await tester.pumpWidget(const FitTimeApp());
+
+    await tester.tap(find.text('Timer'));
+    await tester.pump();
+
+    expect(find.text('Workout timer'), findsOneWidget);
+    expect(find.text('01:00'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
+    expect(find.byIcon(Icons.refresh), findsOneWidget);
   });
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +15,7 @@ class _TimerScreenState extends State<TimerScreen> {
   int _totalSeconds = 60;
   int _remainingSeconds = 60;
   bool _running = false;
+  bool _paused = false;
 
   @override
   void dispose() {
@@ -27,13 +29,17 @@ class _TimerScreenState extends State<TimerScreen> {
       _totalSeconds = seconds;
       _remainingSeconds = seconds;
       _running = false;
+      _paused = false;
     });
   }
 
   void _toggleTimer() {
     if (_running) {
       _timer?.cancel();
-      setState(() => _running = false);
+      setState(() {
+        _running = false;
+        _paused = true;
+      });
       return;
     }
 
@@ -41,13 +47,17 @@ class _TimerScreenState extends State<TimerScreen> {
       _remainingSeconds = _totalSeconds;
     }
 
-    setState(() => _running = true);
+    setState(() {
+      _running = true;
+      _paused = false;
+    });
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_remainingSeconds <= 1) {
         _timer?.cancel();
         setState(() {
           _remainingSeconds = 0;
           _running = false;
+          _paused = false;
         });
         return;
       }
@@ -62,6 +72,7 @@ class _TimerScreenState extends State<TimerScreen> {
     setState(() {
       _remainingSeconds = _totalSeconds;
       _running = false;
+      _paused = false;
     });
   }
 
@@ -69,6 +80,19 @@ class _TimerScreenState extends State<TimerScreen> {
     final minutes = (seconds ~/ 60).toString().padLeft(2, '0');
     final secs = (seconds % 60).toString().padLeft(2, '0');
     return '$minutes:$secs';
+  }
+
+  String get _statusText {
+    if (_running) return 'TIMER RUNNING';
+    if (_paused) return 'PAUSED';
+    if (_remainingSeconds == 0) return 'COMPLETE';
+    return 'READY';
+  }
+
+  String get _actionText {
+    if (_running) return 'Pause';
+    if (_paused) return 'Resume';
+    return 'Start';
   }
 
   @override
@@ -101,9 +125,18 @@ class _TimerScreenState extends State<TimerScreen> {
                   Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_formatTime(_remainingSeconds), style: const TextStyle(fontSize: 52, fontWeight: FontWeight.w900, letterSpacing: -2)),
+                      Text(
+                        _formatTime(_remainingSeconds),
+                        style: const TextStyle(
+                          fontSize: 58,
+                          height: 1,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 2,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
                       const SizedBox(height: 6),
-                      Text(_running ? 'IN PROGRESS' : 'READY', style: const TextStyle(color: Color(0xFF8990A1), fontSize: 12, fontWeight: FontWeight.w800)),
+                      Text(_statusText, style: const TextStyle(color: Color(0xFF8990A1), fontSize: 12, fontWeight: FontWeight.w800)),
                     ],
                   ),
                 ],
@@ -129,7 +162,7 @@ class _TimerScreenState extends State<TimerScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 icon: Icon(_running ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                label: Text(_running ? 'Pause' : 'Start', style: const TextStyle(fontWeight: FontWeight.w800)),
+                label: Text(_actionText, style: const TextStyle(fontWeight: FontWeight.w800)),
               ),
             ],
           ),
