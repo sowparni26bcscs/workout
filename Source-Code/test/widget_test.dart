@@ -42,4 +42,19 @@ void main() {
     expect(find.text('Start'), findsOneWidget);
     expect(find.byIcon(Icons.refresh), findsOneWidget);
   });
+
+  testWidgets('Workout screen shows exercise categories', (tester) async {
+    await tester.pumpWidget(const FitTimeApp());
+
+    await tester.tap(find.text('Workouts'));
+    await tester.pump();
+
+    expect(find.text('Exercise categories'), findsOneWidget);
+    expect(find.text('Cardio'), findsOneWidget);
+    expect(find.text('Yoga'), findsOneWidget);
+    expect(find.text('Running'), findsOneWidget);
+    expect(find.text('Strength Training'), findsOneWidget);
+    expect(find.text('Cycling'), findsOneWidget);
+    expect(find.text('Home Workout'), findsOneWidget);
+  });
 }
