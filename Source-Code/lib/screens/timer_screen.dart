@@ -33,7 +33,14 @@ class _TimerScreenState extends State<TimerScreen> with WidgetsBindingObserver {
   bool _showCompletion = false;
   int _completedDurationSeconds = 0;
   DateTime? _phaseEndsAt;
+  List<Map<String, dynamic>> _customWorkouts = [];
   final FlutterTts _flutterTts = FlutterTts();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCustomWorkouts();
+  }
 
   @override
   void dispose() {
@@ -94,7 +101,7 @@ class _TimerScreenState extends State<TimerScreen> with WidgetsBindingObserver {
   }
 
   void _announceNotification(String message) {
-    _announceNotification('Workout started');
+    _playNotification();
     _announce(message);
   }
 
@@ -337,6 +344,159 @@ class _TimerScreenState extends State<TimerScreen> with WidgetsBindingObserver {
     });
   }
 
+  Future<void> _loadCustomWorkouts() async {
+    final preferences = await SharedPreferences.getInstance();
+    final stored = preferences.getStringList('fit_time_custom_workouts') ?? [];
+    final workouts = stored
+        .map((entry) => jsonDecode(entry) as Map<String, dynamic>)
+        .toList();
+    if (!mounted) return;
+    setState(() => _customWorkouts = workouts);
+  }
+
+  Future<void> _persistCustomWorkouts() async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setStringList(
+      'fit_time_custom_workouts',
+      _customWorkouts.map((workout) => jsonEncode(workout)).toList(),
+    );
+  }
+
+  void _openCustomWorkoutEditor({Map<String, dynamic>? workout}) {
+    final nameController = TextEditingController(
+      text: workout?['name'] as String? ?? '',
+    );
+    var workSeconds = workout?['workSeconds'] as int? ?? _workSeconds;
+    var restSeconds = workout?['restSeconds'] as int? ?? _restSeconds;
+    var rounds = workout?['rounds'] as int? ?? _totalRounds;
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: Text(workout == null ? 'Save workout' : 'Edit workout'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: nameController,
+                      decoration: const InputDecoration(
+                        labelText: 'Workout name',
+                        hintText: 'Morning HIIT',
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    _EditorStepper(
+                      label: 'Work',
+                      value: _formatTime(workSeconds),
+                      onDecrease: () => setDialogState(() {
+                        workSeconds = (workSeconds - 5).clamp(5, 900).toInt();
+                      }),
+                      onIncrease: () => setDialogState(() {
+                        workSeconds = (workSeconds + 5).clamp(5, 900).toInt();
+                      }),
+                    ),
+                    const SizedBox(height: 10),
+                    _EditorStepper(
+                      label: 'Rest',
+                      value: _formatTime(restSeconds),
+                      onDecrease: () => setDialogState(() {
+                        restSeconds = (restSeconds - 5).clamp(5, 300).toInt();
+                      }),
+                      onIncrease: () => setDialogState(() {
+                        restSeconds = (restSeconds + 5).clamp(5, 300).toInt();
+                      }),
+                    ),
+                    const SizedBox(height: 10),
+                    _EditorStepper(
+                      label: 'Rounds',
+                      value: '$rounds rounds',
+                      onDecrease: () => setDialogState(() {
+                        rounds = (rounds - 1).clamp(1, 20).toInt();
+                      }),
+                      onIncrease: () => setDialogState(() {
+                        rounds = (rounds + 1).clamp(1, 20).toInt();
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    final name = nameController.text.trim();
+                    if (name.isEmpty) return;
+
+                    setState(() {
+                      if (workout == null) {
+                        _customWorkouts.insert(0, {
+                          'id': DateTime.now().microsecondsSinceEpoch.toString(),
+                          'name': name,
+                          'workSeconds': workSeconds,
+                          'restSeconds': restSeconds,
+                          'rounds': rounds,
+                        });
+                      } else {
+                        final index = _customWorkouts.indexWhere(
+                          (item) => item['id'] == workout['id'],
+                        );
+                        if (index >= 0) {
+                          _customWorkouts[index] = {
+                            ...workout,
+                            'name': name,
+                            'workSeconds': workSeconds,
+                            'restSeconds': restSeconds,
+                            'rounds': rounds,
+                          };
+                        }
+                      }
+                    });
+                    _persistCustomWorkouts();
+                    Navigator.pop(dialogContext);
+                  },
+                  child: const Text('Save'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _loadCustomWorkout(Map<String, dynamic> workout) {
+    _timer?.cancel();
+    setState(() {
+      _workSeconds = workout['workSeconds'] as int;
+      _restSeconds = workout['restSeconds'] as int;
+      _totalRounds = workout['rounds'] as int;
+      _workSeconds = (_workSeconds).clamp(5, 900).toInt();
+      _restSeconds = (_restSeconds).clamp(5, 300).toInt();
+      _totalRounds = (_totalRounds).clamp(1, 20).toInt();
+      _totalSeconds = _workSeconds;
+      _remainingSeconds = _workSeconds;
+      _completedRounds = 0;
+      _running = false;
+      _paused = false;
+      _isResting = false;
+      _preparing = false;
+    });
+  }
+
+  void _deleteCustomWorkout(Map<String, dynamic> workout) {
+    setState(() {
+      _customWorkouts.removeWhere((item) => item['id'] == workout['id']);
+    });
+    _persistCustomWorkouts();
+  }
+
   void _playNotification() {
     if (_soundEnabled) {
       SystemSound.play(SystemSoundType.alert);
@@ -567,6 +727,86 @@ class _TimerScreenState extends State<TimerScreen> with WidgetsBindingObserver {
             ],
           ),
           const SizedBox(height: 24),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'My workouts',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+              ),
+              FilledButton.icon(
+                onPressed: () => _openCustomWorkoutEditor(),
+                icon: const Icon(Icons.add),
+                label: const Text('Save'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (_customWorkouts.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Text(
+                'No custom workouts yet',
+                style: TextStyle(color: Color(0xFF8990A1)),
+              ),
+            )
+          else
+            ..._customWorkouts.map((workout) {
+              final workSeconds = workout['workSeconds'] as int;
+              final restSeconds = workout['restSeconds'] as int;
+              final rounds = workout['rounds'] as int;
+              return Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => _loadCustomWorkout(workout),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              workout['name'] as String,
+                              style: const TextStyle(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              '${_formatTime(workSeconds)} work • ${_formatTime(restSeconds)} rest • $rounds rounds',
+                              style: const TextStyle(
+                                color: Color(0xFF8990A1),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Edit workout',
+                      onPressed: () => _openCustomWorkoutEditor(workout: workout),
+                      icon: const Icon(Icons.edit_outlined),
+                    ),
+                    IconButton(
+                      tooltip: 'Delete workout',
+                      onPressed: () => _deleteCustomWorkout(workout),
+                      icon: const Icon(Icons.delete_outline),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          const SizedBox(height: 24),
           const Text('Set timer', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
           Wrap(
@@ -667,6 +907,54 @@ class _TimerScreenState extends State<TimerScreen> with WidgetsBindingObserver {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _EditorStepper extends StatelessWidget {
+  const _EditorStepper({
+    required this.label,
+    required this.value,
+    required this.onDecrease,
+    required this.onIncrease,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onDecrease;
+  final VoidCallback onIncrease;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Color(0xFF8990A1),
+                  fontSize: 11,
+                ),
+              ),
+              Text(
+                value,
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          onPressed: onDecrease,
+          icon: const Icon(Icons.remove),
+        ),
+        IconButton(
+          onPressed: onIncrease,
+          icon: const Icon(Icons.add),
+        ),
+      ],
     );
   }
 }
