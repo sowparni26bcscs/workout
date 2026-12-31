@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/settings_screen.dart';
 import 'screens/timer_screen.dart';
 import 'screens/workouts_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,6 +47,7 @@ class _FitTimeAppState extends State<FitTimeApp> {
       const WorkoutsScreen(),
       const HistoryScreen(),
       ProfileScreen(onThemeChanged: _setTheme),
+      SettingsScreen(onThemeChanged: _setTheme),
     ];
 
     return MaterialApp(
@@ -108,6 +110,11 @@ class _FitTimeAppState extends State<FitTimeApp> {
                         selectedIcon: Icon(Icons.person),
                         label: Text('Profile'),
                       ),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.settings_outlined),
+                        selectedIcon: Icon(Icons.settings),
+                        label: Text('Settings'),
+                      ),
                     ],
                   ),
                   const VerticalDivider(width: 1),
@@ -133,6 +140,7 @@ class _FitTimeAppState extends State<FitTimeApp> {
                 NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center), label: 'Workouts'),
                 NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart), label: 'Progress'),
                 NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
+                NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'Settings'),
               ],
             ),
           );

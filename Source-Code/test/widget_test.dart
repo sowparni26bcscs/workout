@@ -18,6 +18,7 @@ void main() {
     expect(find.text('Workouts'), findsOneWidget);
     expect(find.text('Progress'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
   });
 
   testWidgets('Workout timer shows countdown controls', (tester) async {
@@ -118,6 +119,16 @@ void main() {
 
     expect(find.text('Daily workout reminder'), findsOneWidget);
     expect(find.text('Daily reminder'), findsOneWidget);
+  });
+
+  testWidgets('Settings menu opens the settings page', (tester) async {
+    await tester.pumpWidget(const FitTimeApp());
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Notifications'), findsOneWidget);
   });
 
   testWidgets('App adapts to phone and desktop widths', (tester) async {
