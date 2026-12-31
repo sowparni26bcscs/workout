@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ui';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -14,7 +15,7 @@ class TimerScreen extends StatefulWidget {
   State<TimerScreen> createState() => _TimerScreenState();
 }
 
-class _TimerScreenState extends State<TimerScreen> {
+class _TimerScreenState extends State<TimerScreen> with WidgetsBindingObserver {
   Timer? _timer;
   int _totalSeconds = 60;
   int _workSeconds = 60;
@@ -31,13 +32,57 @@ class _TimerScreenState extends State<TimerScreen> {
   bool _voiceEnabled = true;
   bool _showCompletion = false;
   int _completedDurationSeconds = 0;
+  DateTime? _phaseEndsAt;
   final FlutterTts _flutterTts = FlutterTts();
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _flutterTts.stop();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _syncElapsedTime();
+    }
+  }
+
+  void _syncElapsedTime() {
+    final endsAt = _phaseEndsAt;
+    if (!_running || endsAt == null) return;
+
+    final remaining = endsAt.difference(DateTime.now()).inSeconds;
+    if (remaining <= 0) {
+      _timer?.cancel();
+      if (_preparing) {
+        setState(() {
+          _preparing = false;
+          _remainingSeconds = _workSeconds;
+          _totalSeconds = _workSeconds;
+        });
+        _announceNotification('Workout started');
+        _showIntervalNotice('Workout starts now');
+        _startIntervalTimer();
+      } else {
+        setState(() => _remainingSeconds = 0);
+        _handleIntervalEnd();
+      }
+    } else if (remaining != _remainingSeconds) {
+      setState(() => _remainingSeconds = remaining);
+      if (_preparing) {
+        _preparationSeconds = remaining;
+      }
+    }
   }
 
   Future<void> _announce(String message) async {
@@ -121,6 +166,7 @@ class _TimerScreenState extends State<TimerScreen> {
         setState(() {
           _running = false;
           _paused = true;
+          _phaseEndsAt = null;
         });
       } else {
         setState(() {
@@ -137,6 +183,7 @@ class _TimerScreenState extends State<TimerScreen> {
       setState(() {
         _running = false;
         _paused = true;
+        _phaseEndsAt = null;
       });
       return;
     }
@@ -161,6 +208,9 @@ class _TimerScreenState extends State<TimerScreen> {
   }
 
   void _startPreparationTimer() {
+    _phaseEndsAt = DateTime.now().add(
+      Duration(seconds: _preparationSeconds),
+    );
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_preparationSeconds <= 1) {
         _timer?.cancel();
@@ -171,7 +221,8 @@ class _TimerScreenState extends State<TimerScreen> {
           _remainingSeconds = _workSeconds;
           _totalSeconds = _workSeconds;
         });
-        _announceNotification('Workout completed');
+        _announceNotification('Workout started');
+        _showIntervalNotice('Workout starts now');
         _startIntervalTimer();
       } else {
         setState(() {
@@ -186,49 +237,90 @@ class _TimerScreenState extends State<TimerScreen> {
     if (_remainingSeconds == 0) {
       _remainingSeconds = _totalSeconds;
     }
+    _phaseEndsAt = DateTime.now().add(
+      Duration(seconds: _remainingSeconds),
+    );
     setState(() {
       _running = true;
       _paused = false;
     });
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_remainingSeconds <= 1) {
-        if (!_isResting) {
-          setState(() => _completedRounds++);
-          if (_completedRounds >= _totalRounds) {
-            _timer?.cancel();
-            setState(() {
-              _remainingSeconds = 0;
-              _totalSeconds = _workSeconds;
-              _running = false;
-              _paused = false;
-              _isResting = false;
-            });
-            _announceNotification('Workout completed');
-            _saveCompletedSession();
-          } else {
-            setState(() {
-              _isResting = true;
-              _remainingSeconds = _restSeconds;
-              _totalSeconds = _restSeconds;
-            });
-            _announceNotification('Next round');
-          }
-        } else {
-          setState(() {
-            _isResting = false;
-            _remainingSeconds = _workSeconds;
-            _totalSeconds = _workSeconds;
-            _running = true;
-            _paused = false;
-          });
-          _playNotification();
+      final endsAt = _phaseEndsAt;
+      if (endsAt != null) {
+        final remaining = endsAt.difference(DateTime.now()).inSeconds;
+        if (remaining <= 0) {
+          setState(() => _remainingSeconds = 0);
+          _handleIntervalEnd();
+          return;
         }
+        if (remaining != _remainingSeconds) {
+          setState(() => _remainingSeconds = remaining);
+          return;
+        }
+      }
+      if (_remainingSeconds <= 1) {
+        _handleIntervalEnd();
         return;
       }
       setState(() {
         _remainingSeconds--;
       });
     });
+  }
+
+  void _handleIntervalEnd() {
+    _timer?.cancel();
+    if (!_isResting) {
+      setState(() => _completedRounds++);
+      if (_completedRounds >= _totalRounds) {
+        setState(() {
+          _remainingSeconds = 0;
+          _totalSeconds = _workSeconds;
+          _running = false;
+          _paused = false;
+          _isResting = false;
+          _phaseEndsAt = null;
+        });
+        _announceNotification('Workout completed');
+        _saveCompletedSession();
+      } else {
+        setState(() {
+          _isResting = true;
+          _remainingSeconds = _restSeconds;
+          _totalSeconds = _restSeconds;
+          _phaseEndsAt = DateTime.now().add(
+            Duration(seconds: _restSeconds),
+          );
+        });
+        _announceNotification('Next round');
+        _showIntervalNotice('Rest starts now');
+        _startIntervalTimer();
+      }
+    } else {
+      setState(() {
+        _isResting = false;
+        _remainingSeconds = _workSeconds;
+        _totalSeconds = _workSeconds;
+        _running = true;
+        _paused = false;
+        _phaseEndsAt = DateTime.now().add(
+          Duration(seconds: _workSeconds),
+        );
+      });
+      _announceNotification('Next round');
+      _showIntervalNotice('Workout starts now');
+      _startIntervalTimer();
+    }
+  }
+
+  void _showIntervalNotice(String message) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   void _reset() {
