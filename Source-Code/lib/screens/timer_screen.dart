@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -25,11 +26,27 @@ class _TimerScreenState extends State<TimerScreen> {
   bool _preparing = false;
   int _preparationSeconds = 5;
   bool _soundEnabled = true;
+  bool _voiceEnabled = true;
+  final FlutterTts _flutterTts = FlutterTts();
 
   @override
   void dispose() {
     _timer?.cancel();
+    _flutterTts.stop();
     super.dispose();
+  }
+
+  Future<void> _announce(String message) async {
+    if (!_voiceEnabled) return;
+    await _flutterTts.setLanguage('en-US');
+    await _flutterTts.setSpeechRate(0.45);
+    await _flutterTts.setVolume(1);
+    await _flutterTts.speak(message);
+  }
+
+  void _announceNotification(String message) {
+    _announceNotification('Workout started');
+    _announce(message);
   }
 
   void _setPreset(int seconds) {
@@ -150,7 +167,7 @@ class _TimerScreenState extends State<TimerScreen> {
           _remainingSeconds = _workSeconds;
           _totalSeconds = _workSeconds;
         });
-        _playNotification();
+        _announceNotification('Workout completed');
         _startIntervalTimer();
       } else {
         setState(() {
@@ -182,14 +199,14 @@ class _TimerScreenState extends State<TimerScreen> {
               _paused = false;
               _isResting = false;
             });
-            _playNotification();
+            _announceNotification('Time to reset');
           } else {
             setState(() {
               _isResting = true;
               _remainingSeconds = _restSeconds;
               _totalSeconds = _restSeconds;
             });
-            _playNotification();
+            _announceNotification('Next round');
           }
         } else {
           setState(() {
@@ -467,6 +484,24 @@ class _TimerScreenState extends State<TimerScreen> {
               ),
               title: const Text('Timer sounds', style: TextStyle(fontWeight: FontWeight.w800)),
               subtitle: const Text('Workout, rest and completion alerts'),
+              activeThumbColor: const Color(0xFFFFA94D),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: SwitchListTile(
+              value: _voiceEnabled,
+              onChanged: (enabled) => setState(() => _voiceEnabled = enabled),
+              secondary: Icon(
+                _voiceEnabled ? Icons.record_voice_over_rounded : Icons.voice_over_off_rounded,
+                color: const Color(0xFFFFA94D),
+              ),
+              title: const Text('Voice announcements', style: TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: const Text('Workout, rest, round and completion messages'),
               activeThumbColor: const Color(0xFFFFA94D),
             ),
           ),

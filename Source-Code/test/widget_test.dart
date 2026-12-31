@@ -48,6 +48,7 @@ void main() {
     expect(find.text('00:05'), findsOneWidget);
     expect(find.text('Sound settings'), findsOneWidget);
     expect(find.text('Timer sounds'), findsOneWidget);
+    expect(find.text('Voice announcements'), findsOneWidget);
   });
 
   testWidgets('Workout screen shows exercise categories', (tester) async {
