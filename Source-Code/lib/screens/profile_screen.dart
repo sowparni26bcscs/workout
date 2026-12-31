@@ -17,6 +17,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   int _restSeconds = 15;
   int _totalRounds = 4;
   ThemeMode _themeMode = ThemeMode.light;
+  bool _reminderEnabled = false;
+  TimeOfDay _reminderTime = const TimeOfDay(hour: 7, minute: 0);
 
   final List<String> _categories = const [
     'Cardio',
@@ -53,6 +55,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _themeMode = preferences.getString('profile_theme') == 'dark'
           ? ThemeMode.dark
           : ThemeMode.light;
+      _reminderEnabled =
+          preferences.getBool('profile_reminder_enabled') ?? false;
+      _reminderTime = TimeOfDay(
+        hour: preferences.getInt('profile_reminder_hour') ?? 7,
+        minute: preferences.getInt('profile_reminder_minute') ?? 0,
+      );
     });
   }
 
@@ -70,6 +78,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       'profile_theme',
       _themeMode == ThemeMode.dark ? 'dark' : 'light',
     );
+    await preferences.setBool(
+      'profile_reminder_enabled',
+      _reminderEnabled,
+    );
+    await preferences.setInt('profile_reminder_hour', _reminderTime.hour);
+    await preferences.setInt('profile_reminder_minute', _reminderTime.minute);
     widget.onThemeChanged(_themeMode);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -235,6 +249,66 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onIncrease: () => setState(() {
               _totalRounds = (_totalRounds + 1).clamp(1, 20).toInt();
             }),
+          ),
+          const SizedBox(height: 24),
+          const Text(
+            'Daily workout reminder',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              children: [
+                SwitchListTile(
+                  value: _reminderEnabled,
+                  onChanged: (enabled) {
+                    setState(() => _reminderEnabled = enabled);
+                  },
+                  secondary: const Icon(
+                    Icons.notifications_active_outlined,
+                    color: Color(0xFFFFA94D),
+                  ),
+                  title: const Text(
+                    'Daily reminder',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: const Text('Remind me to complete a workout'),
+                  activeThumbColor: const Color(0xFFFFA94D),
+                ),
+                if (_reminderEnabled)
+                  ListTile(
+                    enabled: true,
+                    leading: const Icon(
+                      Icons.schedule_rounded,
+                      color: Color(0xFF31415E),
+                    ),
+                    title: const Text(
+                      'Reminder time',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    trailing: Text(
+                      _reminderTime.format(context),
+                      style: const TextStyle(
+                        color: Color(0xFFB87932),
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    onTap: () async {
+                      final selected = await showTimePicker(
+                        context: context,
+                        initialTime: _reminderTime,
+                      );
+                      if (selected != null) {
+                        setState(() => _reminderTime = selected);
+                      }
+                    },
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 24),
           SizedBox(

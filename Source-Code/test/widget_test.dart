@@ -108,6 +108,16 @@ void main() {
     expect(find.text('Dark'), findsOneWidget);
   });
 
+  testWidgets('Profile includes optional daily reminder settings', (tester) async {
+    await tester.pumpWidget(const FitTimeApp());
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Daily workout reminder'), findsOneWidget);
+    expect(find.text('Daily reminder'), findsOneWidget);
+  });
+
   testWidgets('App adapts to phone and desktop widths', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     await tester.pumpWidget(const FitTimeApp());
