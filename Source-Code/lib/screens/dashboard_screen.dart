@@ -9,94 +9,112 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
         children: [
           Row(
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Hello, Alex', style: Theme.of(context).textTheme.headlineMedium),
-                    const SizedBox(height: 4),
-                    const Text('Ready to move?', style: TextStyle(color: Color(0xFF697188))),
-                  ],
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFB45C),
+                  borderRadius: BorderRadius.circular(14),
                 ),
+                child: const Icon(Icons.bolt_rounded, color: Color(0xFF25304A)),
               ),
+              const SizedBox(width: 10),
+              const Text('Fit time', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
+              const Spacer(),
               Container(
                 width: 46,
                 height: 46,
                 decoration: const BoxDecoration(color: Color(0xFFE8EDF5), shape: BoxShape.circle),
-                child: const Icon(Icons.person_outline, color: Color(0xFF1F2A44)),
+                child: const Icon(Icons.notifications_none_rounded, color: Color(0xFF1F2A44)),
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 22),
+          const Text('Good morning, Alex', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 4),
+          const Text('Let’s make today stronger.', style: TextStyle(color: Color(0xFF697188), fontSize: 15)),
+          const SizedBox(height: 20),
           Container(
-            padding: const EdgeInsets.all(22),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(26),
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF31415E), Color(0xFF1E2941)],
+                colors: [Color(0xFF31415E), Color(0xFF1D2942)],
               ),
             ),
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('TODAY’S FOCUS', style: TextStyle(color: Color(0xFFAEBAD1), fontSize: 12, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 8),
-                const Text('Full Body Strength', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 6),
-                const Text('25 min  •  8 exercises', style: TextStyle(color: Color(0xFFD8DEEA))),
-                const SizedBox(height: 20),
-                ElevatedButton.icon(
-                  onPressed: onStart,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFB45C),
-                    foregroundColor: const Color(0xFF232B3D),
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('TODAY’S WORKOUT', style: TextStyle(color: Color(0xFFAEBAD1), fontSize: 12, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 8),
+                      const Text('Full Body\nStrength', style: TextStyle(color: Colors.white, fontSize: 24, height: 1.05, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 10),
+                      const Text('25 min  •  8 exercises', style: TextStyle(color: Color(0xFFD8DEEA))),
+                      const SizedBox(height: 18),
+                      ElevatedButton.icon(
+                        onPressed: onStart,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFFFB45C),
+                          foregroundColor: const Color(0xFF232B3D),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: const Text('Start workout', style: TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                    ],
                   ),
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  label: const Text('Start workout'),
+                ),
+                Container(
+                  width: 94,
+                  height: 150,
+                  margin: const EdgeInsets.only(left: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF42516D),
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: const Icon(Icons.accessibility_new_rounded, size: 72, color: Color(0xFFFFC979)),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 24),
-          const Text('Weekly activity', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const Text('Workout categories', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: const [
-                    _WeekBar(label: 'Mon', value: 30),
-                    _WeekBar(label: 'Tue', value: 62),
-                    _WeekBar(label: 'Wed', value: 42),
-                    _WeekBar(label: 'Thu', value: 78, active: true),
-                    _WeekBar(label: 'Fri', value: 48),
-                    _WeekBar(label: 'Sat', value: 68),
-                    _WeekBar(label: 'Sun', value: 20),
-                  ],
-                ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: const [
+                _CategoryCard(icon: Icons.fitness_center, title: 'Strength', color: Color(0xFF31415E)),
+                SizedBox(width: 10),
+                _CategoryCard(icon: Icons.local_fire_department_outlined, title: 'Cardio', color: Color(0xFFE98A5A)),
+                SizedBox(width: 10),
+                _CategoryCard(icon: Icons.self_improvement, title: 'Yoga', color: Color(0xFF6B8A78)),
+                SizedBox(width: 10),
+                _CategoryCard(icon: Icons.air, title: 'Mobility', color: Color(0xFF7994B8)),
               ],
             ),
           ),
           const SizedBox(height: 24),
-          const Text('Quick start', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const Text('Today’s summary', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
-          Row(
-            children: const [
-              Expanded(child: _QuickCard(icon: Icons.local_fire_department_outlined, title: 'HIIT', subtitle: '15 min')),
-              SizedBox(width: 12),
-              Expanded(child: _QuickCard(icon: Icons.self_improvement, title: 'Mobility', subtitle: '10 min')),
+          const Row(
+            children: [
+              Expanded(child: _SummaryCard(value: '25', unit: 'min', label: 'Duration', color: Color(0xFFFFB45C))),
+              SizedBox(width: 10),
+              Expanded(child: _SummaryCard(value: '180', unit: 'kcal', label: 'Burned', color: Color(0xFFE98A5A))),
+              SizedBox(width: 10),
+              Expanded(child: _SummaryCard(value: '8', unit: 'moves', label: 'Exercises', color: Color(0xFF7994B8))),
             ],
           ),
         ],
@@ -105,53 +123,60 @@ class DashboardScreen extends StatelessWidget {
   }
 }
 
-class _WeekBar extends StatelessWidget {
-  const _WeekBar({required this.label, required this.value, this.active = false});
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({required this.icon, required this.title, required this.color});
 
-  final String label;
-  final double value;
-  final bool active;
+  final IconData icon;
+  final String title;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 26,
-          height: value,
-          decoration: BoxDecoration(
-            color: active ? const Color(0xFFFFA94D) : const Color(0xFFDDE3EC),
-            borderRadius: BorderRadius.circular(8),
+    return Container(
+      width: 112,
+      height: 104,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: color, size: 21),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(label, style: TextStyle(fontSize: 11, color: active ? const Color(0xFF1F2A44) : const Color(0xFF8990A1), fontWeight: active ? FontWeight.w800 : FontWeight.w500)),
-      ],
+          const Spacer(),
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        ],
+      ),
     );
   }
 }
 
-class _QuickCard extends StatelessWidget {
-  const _QuickCard({required this.icon, required this.title, required this.subtitle});
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({required this.value, required this.unit, required this.label, required this.color});
 
-  final IconData icon;
-  final String title;
-  final String subtitle;
+  final String value;
+  final String unit;
+  final String label;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       height: 112,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: const Color(0xFFFFA94D)),
-          const SizedBox(height: 8),
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-          Text(subtitle, style: const TextStyle(color: Color(0xFF8990A1), fontSize: 12)),
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const SizedBox(height: 12),
+          Text(value, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
+          Text(unit, style: const TextStyle(color: Color(0xFF697188), fontSize: 11)),
+          const Spacer(),
+          Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
         ],
       ),
     );
