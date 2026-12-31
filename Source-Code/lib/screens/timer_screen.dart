@@ -13,9 +13,12 @@ class TimerScreen extends StatefulWidget {
 class _TimerScreenState extends State<TimerScreen> {
   Timer? _timer;
   int _totalSeconds = 60;
+  int _workSeconds = 60;
   int _remainingSeconds = 60;
   bool _running = false;
   bool _paused = false;
+  bool _isResting = false;
+  int _restSeconds = 15;
 
   @override
   void dispose() {
@@ -27,7 +30,20 @@ class _TimerScreenState extends State<TimerScreen> {
     _timer?.cancel();
     setState(() {
       _totalSeconds = seconds;
+      _workSeconds = seconds;
       _remainingSeconds = seconds;
+      _running = false;
+      _paused = false;
+      _isResting = false;
+    });
+  }
+
+  void _setRestDuration(int seconds) {
+    _timer?.cancel();
+    setState(() {
+      _restSeconds = seconds;
+      _isResting = false;
+      _remainingSeconds = _totalSeconds;
       _running = false;
       _paused = false;
     });
@@ -53,12 +69,22 @@ class _TimerScreenState extends State<TimerScreen> {
     });
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_remainingSeconds <= 1) {
-        _timer?.cancel();
-        setState(() {
-          _remainingSeconds = 0;
-          _running = false;
-          _paused = false;
-        });
+        if (!_isResting) {
+          setState(() {
+            _isResting = true;
+            _remainingSeconds = _restSeconds;
+            _totalSeconds = _restSeconds;
+          });
+        } else {
+          _timer?.cancel();
+          setState(() {
+            _isResting = false;
+            _remainingSeconds = _workSeconds;
+            _totalSeconds = _workSeconds;
+            _running = false;
+            _paused = false;
+          });
+        }
         return;
       }
       setState(() {
@@ -70,9 +96,11 @@ class _TimerScreenState extends State<TimerScreen> {
   void _reset() {
     _timer?.cancel();
     setState(() {
-      _remainingSeconds = _totalSeconds;
+      _remainingSeconds = _workSeconds;
+      _totalSeconds = _workSeconds;
       _running = false;
       _paused = false;
+      _isResting = false;
     });
   }
 
@@ -83,6 +111,7 @@ class _TimerScreenState extends State<TimerScreen> {
   }
 
   String get _statusText {
+    if (_isResting) return _running ? 'REST TIMER' : 'REST PAUSED';
     if (_running) return 'TIMER RUNNING';
     if (_paused) return 'PAUSED';
     if (_remainingSeconds == 0) return 'COMPLETE';
@@ -178,6 +207,19 @@ class _TimerScreenState extends State<TimerScreen> {
               _PresetChip(label: '1 min', seconds: 60, selected: _totalSeconds == 60, onTap: _setPreset),
               _PresetChip(label: '3 min', seconds: 180, selected: _totalSeconds == 180, onTap: _setPreset),
               _PresetChip(label: '5 min', seconds: 300, selected: _totalSeconds == 300, onTap: _setPreset),
+            ],
+          ),
+          const SizedBox(height: 24),
+          const Text('Rest interval', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              _PresetChip(label: '15 sec', seconds: 15, selected: _restSeconds == 15, onTap: _setRestDuration),
+              _PresetChip(label: '30 sec', seconds: 30, selected: _restSeconds == 30, onTap: _setRestDuration),
+              _PresetChip(label: '60 sec', seconds: 60, selected: _restSeconds == 60, onTap: _setRestDuration),
+              _PresetChip(label: '90 sec', seconds: 90, selected: _restSeconds == 90, onTap: _setRestDuration),
             ],
           ),
         ],

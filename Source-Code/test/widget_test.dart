@@ -27,6 +27,8 @@ void main() {
     expect(find.text('30 sec'), findsOneWidget);
     expect(find.text('45 sec'), findsOneWidget);
     expect(find.text('1 min'), findsOneWidget);
+    expect(find.text('Rest interval'), findsOneWidget);
+    expect(find.text('15 sec'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
     expect(find.byIcon(Icons.refresh), findsOneWidget);
   });

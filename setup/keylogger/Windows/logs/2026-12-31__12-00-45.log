@@ -10,4 +10,8 @@
 [UP][UP][UP][UP]
 [UP][UP][UP][UP][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]countdown_controls_and_t[BACKSPACE]resume_state[RSHIFT]'
 [UP][UP][UP][UP]
-worh[BACKSPACE]kout_interval_,_[CAPSLOCK]A[CAPSLOCK]dd_a_work_interval_feature_where_users_can_set_hoe[BACKSPACE]w_long_they_want_to_exercise_such_as_30_seconds,45_seconf[BACKSPACE]ds_or_60_seconds_give_me_a_commit_message_also
+worh[BACKSPACE]kout_interval_,_[CAPSLOCK]A[CAPSLOCK]dd_a_work_interval_feature_where_users_can_set_hoe[BACKSPACE]w_long_they_want_to_exercise_such_as_30_seconds,45_seconf[BACKSPACE]ds_or_60_seconds_give_me_a_commit_message_also[UP][UP][UP][UP]
+git_status
+git_commit_-m__[RSHIFT]'add_30_45_and_60_second_work_intervals[RSHIFT]'
+[UP][UP][UP][UP]
+rest_interval_'_[CAPSLOCK]A[CAPSLOCK]dd_a_ret_timer_that_automatically_starts_after_every_work_interval.[CAPSLOCK]A[CAPSLOCK]llow_users_to_cud[BACKSPACE]sti[BACKSPACE]omizetheir[LEFT][LEFT][LEFT][LEFT][LEFT]_[RIGHT][RIGHT][RIGHT][RIGHT][RIGHT]_rest_duration_give_me_a_commit_messaf[BACKSPACE]ge_also
