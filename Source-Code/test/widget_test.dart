@@ -56,5 +56,12 @@ void main() {
     expect(find.text('Strength Training'), findsOneWidget);
     expect(find.text('Cycling'), findsOneWidget);
     expect(find.text('Home Workout'), findsOneWidget);
+    expect(find.text('Choose exercises'), findsOneWidget);
+    expect(find.text('Jumping Jacks'), findsOneWidget);
+    expect(find.text('Squats'), findsOneWidget);
+    expect(find.text('Push Ups'), findsOneWidget);
+    expect(find.text('Lunges'), findsOneWidget);
+    expect(find.text('Planks'), findsOneWidget);
+    expect(find.text('Stretching'), findsOneWidget);
   });
 }
