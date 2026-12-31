@@ -34,6 +34,11 @@ void main() {
     expect(find.text('Custom work'), findsOneWidget);
     expect(find.text('Custom rest'), findsOneWidget);
     expect(find.text('Custom rounds'), findsOneWidget);
+    expect(find.text('Preset timers'), findsOneWidget);
+    expect(find.text('20 sec workout'), findsOneWidget);
+    expect(find.text('10 sec rest'), findsOneWidget);
+    expect(find.text('30 sec workout'), findsOneWidget);
+    expect(find.text('30 sec rest'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
     expect(find.byIcon(Icons.refresh), findsOneWidget);
   });

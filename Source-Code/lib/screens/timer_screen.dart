@@ -41,6 +41,20 @@ class _TimerScreenState extends State<TimerScreen> {
     });
   }
 
+  void _setWorkoutPreset(int workSeconds, int restSeconds) {
+    _timer?.cancel();
+    setState(() {
+      _workSeconds = workSeconds;
+      _restSeconds = restSeconds;
+      _totalSeconds = workSeconds;
+      _remainingSeconds = workSeconds;
+      _running = false;
+      _paused = false;
+      _isResting = false;
+      _completedRounds = 0;
+    });
+  }
+
   void _setRestDuration(int seconds) {
     _timer?.cancel();
     setState(() {
@@ -268,6 +282,32 @@ class _TimerScreenState extends State<TimerScreen> {
             ],
           ),
           const SizedBox(height: 32),
+          const Text('Preset timers', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _WorkoutPresetCard(
+                  title: 'Quick rounds',
+                  workLabel: '20 sec workout',
+                  restLabel: '10 sec rest',
+                  onTap: () => _setWorkoutPreset(20, 10),
+                  selected: _workSeconds == 20 && _restSeconds == 10,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _WorkoutPresetCard(
+                  title: 'Balanced',
+                  workLabel: '30 sec workout',
+                  restLabel: '30 sec rest',
+                  onTap: () => _setWorkoutPreset(30, 30),
+                  selected: _workSeconds == 30 && _restSeconds == 30,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
           const Text('Set timer', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
           Wrap(
@@ -329,6 +369,51 @@ class _TimerScreenState extends State<TimerScreen> {
             onIncrease: () => _adjustRounds(1),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _WorkoutPresetCard extends StatelessWidget {
+  const _WorkoutPresetCard({
+    required this.title,
+    required this.workLabel,
+    required this.restLabel,
+    required this.onTap,
+    required this.selected,
+  });
+
+  final String title;
+  final String workLabel;
+  final String restLabel;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        height: 118,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFFFFDDB3) : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: selected ? const Color(0xFFFFA94D) : const Color(0xFFE3E7EE),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+            const Spacer(),
+            Text(workLabel, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 3),
+            Text(restLabel, style: const TextStyle(color: Color(0xFF8990A1), fontSize: 12)),
+          ],
+        ),
       ),
     );
   }
