@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 class TimerScreen extends StatefulWidget {
   const TimerScreen({super.key});
@@ -23,6 +24,7 @@ class _TimerScreenState extends State<TimerScreen> {
   int _totalRounds = 4;
   bool _preparing = false;
   int _preparationSeconds = 5;
+  bool _soundEnabled = true;
 
   @override
   void dispose() {
@@ -148,6 +150,7 @@ class _TimerScreenState extends State<TimerScreen> {
           _remainingSeconds = _workSeconds;
           _totalSeconds = _workSeconds;
         });
+        _playNotification();
         _startIntervalTimer();
       } else {
         setState(() {
@@ -179,12 +182,14 @@ class _TimerScreenState extends State<TimerScreen> {
               _paused = false;
               _isResting = false;
             });
+            _playNotification();
           } else {
             setState(() {
               _isResting = true;
               _remainingSeconds = _restSeconds;
               _totalSeconds = _restSeconds;
             });
+            _playNotification();
           }
         } else {
           setState(() {
@@ -194,6 +199,7 @@ class _TimerScreenState extends State<TimerScreen> {
             _running = true;
             _paused = false;
           });
+          _playNotification();
         }
         return;
       }
@@ -215,6 +221,12 @@ class _TimerScreenState extends State<TimerScreen> {
       _preparing = false;
       _preparationSeconds = 5;
     });
+  }
+
+  void _playNotification() {
+    if (_soundEnabled) {
+      SystemSound.play(SystemSoundType.alert);
+    }
   }
 
   void _setTotalRounds(int rounds) {
@@ -437,6 +449,26 @@ class _TimerScreenState extends State<TimerScreen> {
             value: '$_totalRounds rounds',
             onDecrease: () => _adjustRounds(-1),
             onIncrease: () => _adjustRounds(1),
+          ),
+          const SizedBox(height: 24),
+          const Text('Sound settings', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 10),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: SwitchListTile(
+              value: _soundEnabled,
+              onChanged: (enabled) => setState(() => _soundEnabled = enabled),
+              secondary: Icon(
+                _soundEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                color: const Color(0xFFFFA94D),
+              ),
+              title: const Text('Timer sounds', style: TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: const Text('Workout, rest and completion alerts'),
+              activeThumbColor: const Color(0xFFFFA94D),
+            ),
           ),
         ],
       ),
