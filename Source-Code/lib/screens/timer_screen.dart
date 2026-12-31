@@ -29,6 +29,8 @@ class _TimerScreenState extends State<TimerScreen> {
   int _preparationSeconds = 5;
   bool _soundEnabled = true;
   bool _voiceEnabled = true;
+  bool _showCompletion = false;
+  int _completedDurationSeconds = 0;
   final FlutterTts _flutterTts = FlutterTts();
 
   @override
@@ -254,6 +256,10 @@ class _TimerScreenState extends State<TimerScreen> {
     final stored = preferences.getStringList('fit_time_workout_history') ?? <String>[];
     final durationSeconds =
         (_workSeconds * _totalRounds) + (_restSeconds * (_totalRounds - 1));
+    setState(() {
+      _completedDurationSeconds = durationSeconds;
+      _showCompletion = true;
+    });
     final session = {
       'date': DateTime.now().toIso8601String(),
       'durationSeconds': durationSeconds,
@@ -311,6 +317,22 @@ class _TimerScreenState extends State<TimerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_showCompletion) {
+      return _WorkoutCompletionScreen(
+        durationSeconds: _completedDurationSeconds,
+        completedRounds: _completedRounds,
+        totalRounds: _totalRounds,
+        onFinish: () {
+          setState(() {
+            _showCompletion = false;
+            _remainingSeconds = _workSeconds;
+            _totalSeconds = _workSeconds;
+            _completedRounds = 0;
+          });
+        },
+      );
+    }
+
     final progress = _totalSeconds == 0 ? 0.0 : _remainingSeconds / _totalSeconds;
 
     return SafeArea(
@@ -553,6 +575,138 @@ class _TimerScreenState extends State<TimerScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _WorkoutCompletionScreen extends StatelessWidget {
+  const _WorkoutCompletionScreen({
+    required this.durationSeconds,
+    required this.completedRounds,
+    required this.totalRounds,
+    required this.onFinish,
+  });
+
+  final int durationSeconds;
+  final int completedRounds;
+  final int totalRounds;
+  final VoidCallback onFinish;
+
+  String get _formattedDuration {
+    final minutes = durationSeconds ~/ 60;
+    final seconds = durationSeconds % 60;
+    if (minutes == 0) return '$seconds sec';
+    return seconds == 0 ? '$minutes min' : '$minutes min $seconds sec';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 112,
+                height: 112,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFB45C),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.emoji_events_rounded,
+                  size: 62,
+                  color: Color(0xFF25304A),
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                'Congratulations!',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'You completed your workout.',
+                style: TextStyle(color: Color(0xFF697188), fontSize: 15),
+              ),
+              const SizedBox(height: 28),
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _CompletionStat(
+                        icon: Icons.timer_outlined,
+                        value: _formattedDuration,
+                        label: 'Total time',
+                      ),
+                    ),
+                    Container(width: 1, height: 52, color: const Color(0xFFE3E7EE)),
+                    Expanded(
+                      child: _CompletionStat(
+                        icon: Icons.autorenew_rounded,
+                        value: '$completedRounds/$totalRounds',
+                        label: 'Rounds',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: onFinish,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF31415E),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: const Text(
+                    'Finish',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompletionStat extends StatelessWidget {
+  const _CompletionStat({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, color: const Color(0xFFFFA94D)),
+        const SizedBox(height: 8),
+        Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 3),
+        Text(label, style: const TextStyle(color: Color(0xFF8990A1), fontSize: 12)),
+      ],
     );
   }
 }
