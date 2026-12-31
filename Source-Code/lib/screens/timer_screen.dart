@@ -46,11 +46,27 @@ class _TimerScreenState extends State<TimerScreen> {
     setState(() {
       _restSeconds = seconds;
       _isResting = false;
-      _remainingSeconds = _totalSeconds;
+      _remainingSeconds = _workSeconds;
+      _totalSeconds = _workSeconds;
       _running = false;
       _paused = false;
       _completedRounds = 0;
     });
+  }
+
+  void _adjustWorkSeconds(int change) {
+    final next = (_workSeconds + change).clamp(5, 900).toInt();
+    _setPreset(next);
+  }
+
+  void _adjustRestSeconds(int change) {
+    final next = (_restSeconds + change).clamp(5, 300).toInt();
+    _setRestDuration(next);
+  }
+
+  void _adjustRounds(int change) {
+    final next = (_totalRounds + change).clamp(1, 20).toInt();
+    _setTotalRounds(next);
   }
 
   void _toggleTimer() {
@@ -265,6 +281,13 @@ class _TimerScreenState extends State<TimerScreen> {
               _PresetChip(label: '5 min', seconds: 300, selected: _totalSeconds == 300, onTap: _setPreset),
             ],
           ),
+          const SizedBox(height: 10),
+          _CustomStepper(
+            label: 'Custom work',
+            value: _formatTime(_workSeconds),
+            onDecrease: () => _adjustWorkSeconds(-5),
+            onIncrease: () => _adjustWorkSeconds(5),
+          ),
           const SizedBox(height: 24),
           const Text('Rest interval', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
@@ -278,6 +301,13 @@ class _TimerScreenState extends State<TimerScreen> {
               _PresetChip(label: '90 sec', seconds: 90, selected: _restSeconds == 90, onTap: _setRestDuration),
             ],
           ),
+          const SizedBox(height: 10),
+          _CustomStepper(
+            label: 'Custom rest',
+            value: _formatTime(_restSeconds),
+            onDecrease: () => _adjustRestSeconds(-5),
+            onIncrease: () => _adjustRestSeconds(5),
+          ),
           const SizedBox(height: 24),
           const Text('Total rounds', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
@@ -290,6 +320,60 @@ class _TimerScreenState extends State<TimerScreen> {
               _PresetChip(label: '5 rounds', seconds: 5, selected: _totalRounds == 5, onTap: _setTotalRounds),
               _PresetChip(label: '8 rounds', seconds: 8, selected: _totalRounds == 8, onTap: _setTotalRounds),
             ],
+          ),
+          const SizedBox(height: 10),
+          _CustomStepper(
+            label: 'Custom rounds',
+            value: '$_totalRounds rounds',
+            onDecrease: () => _adjustRounds(-1),
+            onIncrease: () => _adjustRounds(1),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CustomStepper extends StatelessWidget {
+  const _CustomStepper({
+    required this.label,
+    required this.value,
+    required this.onDecrease,
+    required this.onIncrease,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onDecrease;
+  final VoidCallback onIncrease;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: const TextStyle(color: Color(0xFF8990A1), fontSize: 11)),
+                Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              ],
+            ),
+          ),
+          IconButton.filledTonal(
+            onPressed: onDecrease,
+            icon: const Icon(Icons.remove),
+          ),
+          const SizedBox(width: 8),
+          IconButton.filledTonal(
+            onPressed: onIncrease,
+            icon: const Icon(Icons.add),
           ),
         ],
       ),
